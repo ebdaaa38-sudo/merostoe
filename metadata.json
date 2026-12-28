@@ -1,0 +1,6 @@
+{
+  "name": "Mero Store — متجر ميرو",
+  "description": "Mero Store: أدوات منزلية، مفروشات، ترندات، إكسسوارات استانلس، وميكب بأسعار مميزة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

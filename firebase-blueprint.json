@@ -1,0 +1,576 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A catalog product sold in Mero Store across household, linens, trending, stainless steel, and makeup categories.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Arabic display title of the product."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["household", "linens", "trending", "stainless", "makeup"],
+          "description": "Store department matching the WhatsApp group description."
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price in EGP."
+        },
+        "oldPrice": {
+          "type": "number",
+          "description": "Optional previous price in EGP for displaying savings."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Detailed product description."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Local bundled image path or valid HTTPS image URL."
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether the product is currently available to order."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the product is highlighted on the main storefront."
+        },
+        "tag": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Optional single concise label such as الأكثر مبيعاً or جديد."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["title", "category", "price", "description", "imageUrl", "inStock", "featured", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A customer Cash-on-Delivery order with PII restricted to the order owner and store admins.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^MS-[0-9]{4,8}$",
+          "description": "Human-readable order reference code."
+        },
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the authenticated member placing the order."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Recipient full name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s]{8,20}$",
+          "description": "Recipient contact phone number."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240,
+          "description": "Delivery street address and apartment details."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Governorate or city name."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional customer or delivery notes."
+        },
+        "referralCode": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Optional invite code from the referring member."
+        },
+        "couponCode": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Optional applied discount coupon code."
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Discount deducted from subtotal in EGP."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 20 ordered line items."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Sum of line item totals in EGP."
+        },
+        "shippingFee": {
+          "type": "number",
+          "description": "Delivery charge in EGP."
+        },
+        "total": {
+          "type": "number",
+          "description": "Final total payable on delivery in EGP."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "preparing", "shipped", "delivered", "cancelled"],
+          "description": "Current fulfillment lifecycle state."
+        },
+        "courierName": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional courier company or driver name."
+        },
+        "courierPhone": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional courier contact phone number."
+        },
+        "trackingCode": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional shipping waybill or tracking code."
+        },
+        "estimatedDelivery": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional expected delivery date/window text."
+        },
+        "deliveryNote": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional customer-facing delivery update message."
+        },
+        "timeline": {
+          "type": "array",
+          "description": "Bounded list of up to 8 delivery status history events."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["orderNumber", "userId", "customerName", "phone", "address", "city", "notes", "referralCode", "items", "subtotal", "shippingFee", "total", "status", "createdAt", "updatedAt"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "PII-free public tracking mirror keyed by orderNumber so customers can track delivery status safely without exposing personal details.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^MS-[0-9]{4,8}$"
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "preparing", "shipped", "delivered", "cancelled"]
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "courierName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "courierPhone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "trackingCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "estimatedDelivery": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "deliveryNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "timeline": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["orderNumber", "orderId", "status", "city", "itemCount", "courierName", "courierPhone", "trackingCode", "estimatedDelivery", "deliveryNote", "timeline", "createdAt", "updatedAt"]
+    },
+    "ProductRequest": {
+      "title": "ProductRequest",
+      "description": "A member request or trend suggestion for items they want stocked in Mero Store (no PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the member who created the request."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Public display first name or nickname."
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Name of the requested item or trend."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["household", "linens", "trending", "stainless", "makeup", "other"],
+          "description": "Suggested store department."
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional color, size, or link notes."
+        },
+        "budget": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional approximate budget in EGP."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private"],
+          "description": "Whether other members can view the request on the community board."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "searching", "available", "closed"],
+          "description": "Fulfillment status managed by admins."
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional response from the store admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["userId", "authorName", "itemName", "category", "details", "budget", "visibility", "status", "adminReply", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private member profile storing saved wishlist IDs and personal referral code (no email stored).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Owner Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Member display name."
+        },
+        "referralCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9\\-]{4,24}$",
+          "description": "Unique shareable invite code for inviting friends and family."
+        },
+        "referredBy": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Optional invite code used when joining."
+        },
+        "wishlist": {
+          "type": "array",
+          "description": "Bounded array of up to 50 saved product IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["userId", "displayName", "referralCode", "referredBy", "wishlist", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public storefront configuration editable only by store admins.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "announcement": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "memberCount": {
+          "type": "number"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9+]{0,20}$"
+        },
+        "shippingFee": {
+          "type": "number"
+        },
+        "freeShippingThreshold": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["storeName", "announcement", "memberCount", "whatsappNumber", "shippingFee", "freeShippingThreshold", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Document existence grants elevated store administrator privileges.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "createdAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Discount coupon code configurable by the store owner.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "discountType": {
+          "type": "string",
+          "enum": ["percent", "fixed"]
+        },
+        "discountValue": {
+          "type": "number"
+        },
+        "minOrderAmount": {
+          "type": "number"
+        },
+        "maxDiscount": {
+          "type": "number"
+        },
+        "expiresAt": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "discountType", "discountValue", "minOrderAmount", "maxDiscount", "expiresAt", "active", "note", "createdAt", "updatedAt"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Storefront promotional offer managed by the store owner.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 220
+        },
+        "discountLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "enum": ["all", "household", "linens", "trending", "stainless", "makeup"]
+        },
+        "couponCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "subtitle", "discountLabel", "category", "couponCode", "endDate", "active", "createdAt", "updatedAt"]
+    },
+    "AdminInvite": {
+      "title": "AdminInvite",
+      "description": "Email-based store manager authorization managed by store owners.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public store catalog readable by all visitors and managed exclusively by admins."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Discount coupons validated on checkout; active coupons readable by shoppers, managed by admins."
+    },
+    "/offers/{offerId}": {
+      "schema": { "$ref": "#/entities/Offer" },
+      "description": "Promotional store offers displayed on the storefront; active offers readable publicly, managed by admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer orders containing delivery PII; accessible only by the order owner or store admins."
+    },
+    "/orderTracking/{orderNumber}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "PII-free delivery tracking mirror fetched by exact orderNumber; no public listing."
+    },
+    "/productRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ProductRequest" },
+      "description": "Member requests and trend suggestions (zero PII). Public requests are visible to the group; private requests are visible only to the author and admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private member profile containing wishlist IDs and shareable referral code."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public storefront configuration (announcement, shipping fee, member count, WhatsApp number)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin allowlist documents; writable only by existing admins."
+    },
+    "/adminInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/AdminInvite" },
+      "description": "Email-keyed store manager allowlist so the owner can add or revoke managers by Google email."
+    }
+  }
+}
